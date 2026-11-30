@@ -1,184 +1,85 @@
-# ⚡ EV Charge Smart
+# Project 1 | EV Charging Calculator – Time and Charger Selection
 
-> **Intelligent EV Charging Estimation & Decision Assistant**  
-> *Developed for College Demonstration by **Shivam Yadav***
-
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://streamlit.io/)
-[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+> **Interactive Pure Python EV Charging Time & Charger Decision Dashboard**  
+> *Author: **Shivam Yadav***
 
 ---
 
 ## 📖 Overview
 
-**EV Charge Smart** is an interactive, modern web application built with **Streamlit**, **Pandas**, and **Plotly**. Designed specifically for engineering and college presentations, it demystifies electric vehicle (EV) charging physics, compares charging infrastructure across Indian grid conditions, estimates charging time and energy consumption, and calculates financial and environmental savings against fossil fuel vehicles.
+**EV Charging Calculator** is a 100% pure Python single-page dashboard built with **Streamlit**, **Pandas**, and **Plotly** (zero HTML, zero CSS, zero `unsafe_allow_html`). It instantly recalculates charging duration, energy drawn, operating currents, C-rates, and financial costs whenever any input parameter changes.
 
 ---
 
-## 🌟 Key Features & Pages
+## 🗂️ File Architecture
 
-The application features sidebar navigation with 6 distinct modules:
-
-### 1. 🏠 Home
-* Executive summary on why charger selection matters.
-* High-impact metrics: running cost per km, grid efficiency, charging sweet spot (20% → 80%), and average commute stats.
-* The EV Charging Hierarchy (Level 1 AC, Level 2 Wallbox, DC Fast Chargers).
-* Guided presentation roadmap for live demos.
-
-### 2. ⏱️ Charging Time Calculator
-* **Inputs:**
-  * Battery Pack Capacity (kWh)
-  * Current State of Charge (%)
-  * Target State of Charge (%)
-  * Charger Power Output (kW)
-  * Charging Efficiency (% default: 90%)
-* **Input Validation:** Strict checks ensuring target SOC is higher than current SOC and values are positive.
-* **Results:**
-  * Total duration formatted in hours and minutes.
-  * Net energy added in kWh.
-  * Effective power delivered to the battery cells.
-  * Estimated real-world range added (km).
-* **Battery Physics Visualization:** Interactive Plotly graph comparing the **linear theoretical model** against the **realistic Li-ion BMS curve** (highlighting the crucial post-80% Constant Voltage tapering phase).
-
-### 3. 🧭 Charger Selection Guide
-* Built-in profiles for top-selling Indian electric vehicles:
-  * **Tata Nexon EV Long Range** (40.5 kWh, 7.2 kW AC, 50 kW DC)
-  * **Tata Tiago EV** (24 kWh, 3.3 kW AC, 25 kW DC)
-  * **MG ZS EV** (50.3 kWh, 7.4 kW AC, 50 kW DC)
-  * **Mahindra XUV400 EL Pro** (39.4 kWh, 7.2 kW AC, 50 kW DC)
-  * **Tata Punch EV Long Range** (35 kWh, 7.2 kW AC, 50 kW DC)
-  * **Hyundai Ioniq 5** (72.6 kWh, 11 kW AC, 350 kW DC)
-  * **Custom EV** option with editable battery size and accept rates.
-* **Input Parameters:** Daily travel distance (km), charging location (Home, Office, Highway, Apartment), budget preference, and parking dwell time.
-* **Intelligent Recommendation Engine:** Recommends the optimal charger tier (Level 1, Level 2 Wallbox, or DC Fast) with engineering justifications, daily kWh requirement calculation, and onboard charger (OBC) compatibility warnings.
-
-### 4. ⚡ Charger Comparison
-* Side-by-side benchmark of 6 charger categories:
-  1. **Level 1 AC (Portable / 15A Socket)** — 3.3 kW
-  2. **AC Level 2 Wallbox** — 7.4 kW
-  3. **AC Commercial Wallbox** — 22.0 kW
-  4. **DC Fast Charger** — 30.0 kW
-  5. **DC Rapid Charger** — 60.0 kW
-  6. **DC Ultra-Fast Charger** — 120.0 kW
-* Benchmarked on:
-  * Power (kW)
-  * Charging duration for 20% → 80% on a selectable battery pack (default 40 kWh)
-  * Power supply / grid type (1-Phase 16A, 1-Phase 32A, 3-Phase 415V)
-  * Typical use cases and Indian rupee cost ranges.
-* Visual Plotly charts: duration comparisons and equipment cost scaling.
-
-### 5. 💰 Cost & Savings Estimator
-* Calculates cost per charge (0→100% and 20→80%) and cost per kilometer.
-* Preset electricity tariffs in India:
-  * Domestic standard slab (₹ 7.50 / kWh)
-  * Domestic off-peak / night slab (₹ 5.50 / kWh)
-  * Commercial / Public AC (₹ 12.00 / kWh)
-  * Public DC Fast station (₹ 18.50 / kWh)
-  * Custom tariff rates.
-* Financial savings vs petrol / diesel cars with monthly and annual projections.
-* Environmental impact: metric kilograms of $CO_2$ emissions avoided per year.
-
-### 6. ℹ️ About
-* Project purpose and academic context.
-* Student author credentials: **Shivam Yadav**.
-* LaTeX mathematical formulations of all equations.
-* Technical assumptions and standard references.
+| File | Role |
+| :--- | :--- |
+| `calculator.py` | Pure calculation engine containing all mathematical formulas, power limits, taper dynamics, and zero Streamlit code. |
+| `app.py` | Pure Streamlit UI consuming `calculator.py` and displaying metrics, tables, Plotly curves, and info cards. |
+| `tests.py` | Automated validation test suite using plain Python `assert` with hand-calculated expected values. |
+| `requirements.txt` | Core dependencies (`streamlit`, `pandas`, `plotly`). |
+| `.streamlit/config.toml` | Custom dark blue/green theme styling (`#00D26A` primary, `#0E131F` background). |
 
 ---
 
-## 📐 Mathematical Formulation
+## 📐 Formulas Implemented
 
-### 1. Charging Duration Formula
-$$\text{Time (hours)} = \frac{\text{Battery (kWh)} \times \left(\frac{\text{Target\%} - \text{Current\%}}{100}\right)}{\text{Charger (kW)} \times \left(\frac{\text{Efficiency\%}}{100}\right)}$$
+1. **Energy into Battery ($E_{\text{bat}}$):**
+   $$E_{\text{bat}} = \text{Capacity} \times \frac{\text{Target SOC} - \text{Start SOC}}{100}$$
 
-### 2. Energy Required from Grid
-$$E_{\text{grid}} = \frac{E_{\text{added}}}{\eta_{\text{charging}}}$$
+2. **Energy Drawn from Grid ($E_{\text{grid}}$):**
+   $$E_{\text{grid}} = \frac{E_{\text{bat}}}{\eta_{\text{charger}}}$$
 
-### 3. Total Cost per Session
-$$\text{Cost (₹)} = E_{\text{grid}} \times \text{Tariff Rate (₹/kWh)}$$
+3. **Actual Delivered Power ($P_{\text{actual}}$):**
+   $$P_{\text{actual}} = \begin{cases} \min(P_{\text{charger}}, P_{\text{vehicle AC limit}}) & \text{for AC chargers} \\ \min(P_{\text{charger}}, P_{\text{vehicle DC max}}) & \text{for DC chargers} \end{cases}$$
 
-### 4. Running Cost per Kilometer
-$$\text{Cost}_{\text{km}} = \frac{\text{Tariff Rate}}{\text{Efficiency (km/kWh)} \times \eta_{\text{charging}}}$$
+4. **Energy Split at 80% SOC:**
+   * $E_{\le 80\%} = \text{Capacity} \times \frac{\min(\text{Target}, 80) - \text{Start}}{100} \quad (\text{0 if Start} \ge 80)$
+   * $E_{> 80\%} = \text{Capacity} \times \frac{\text{Target} - \max(\text{Start}, 80)}{100} \quad (\text{0 if Target} \le 80)$
 
----
+5. **Charging Duration ($T$):**
+   $$T = \frac{E_{\le 80\%}}{P_{\text{actual}}} + \frac{E_{> 80\%}}{P_{\text{actual}} \times \text{Taper Factor}}$$
 
-## 🚀 Local Installation & Quickstart
+6. **Electrical Current & C-rate:**
+   $$I_{\text{charging}} = \frac{P_{\text{actual}} \times 1000}{V_{\text{nominal}}} \quad\quad \text{C-rate} = \frac{I_{\text{charging}}}{\text{Capacity}_{\text{Ah}}} = \frac{P_{\text{actual}}}{\text{Capacity}_{\text{kWh}}}$$
 
-### Prerequisites
-* Python 3.9, 3.10, 3.11, or 3.12 installed
-* Git
-
-### Step-by-Step Setup
-
-1. **Clone or navigate to the project directory:**
-   ```bash
-   cd ev-charge-smart
-   ```
-
-2. **Create and activate a virtual environment (recommended):**
-   * On Windows:
-     ```powershell
-     python -m venv .venv
-     .venv\Scripts\activate
-     ```
-   * On macOS / Linux:
-     ```bash
-     python3 -m venv .venv
-     source .venv/bin/activate
-     ```
-
-3. **Install required dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the Streamlit application:**
-   ```bash
-   streamlit run app.py
-   ```
-
-5. **Open in your browser:**
-   The application will automatically launch at `http://localhost:8501`.
+7. **Session Cost:**
+   $$\text{Cost (Rs)} = E_{\text{grid}} \times \text{Tariff} \quad (\text{Home AC Tariff for AC; Public DC Tariff for DC})$$
 
 ---
 
-## ☁️ Deployment on Streamlit Community Cloud (Free)
+## 🎯 Default Inputs & Expected Benchmark
 
-This repository is pre-configured for one-click deployment on **Streamlit Community Cloud**:
+* **Battery Capacity:** 40 kWh
+* **Nominal Voltage:** 400 V
+* **Start SOC → Target SOC:** 20% → 90%
+* **Charger Efficiency:** 90%
+* **Tariff (AC / DC):** Rs 8 / kWh and Rs 15 / kWh
+* **Vehicle Limits:** AC limit 7.4 kW, DC max 50 kW
+* **Taper Factor (>80% SOC):** 50% (power reduced by half)
 
-1. Push this folder to a new public GitHub repository:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit of EV Charge Smart"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/ev-charge-smart.git
-   git push -u origin main
-   ```
-2. Go to [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub.
-3. Click **New app**.
-4. Select your repository: `<your-username>/ev-charge-smart`.
-5. Set branch to `main` and main file path to `app.py`.
-6. Click **Deploy!** Your app will be live with a shareable URL in minutes.
+### Expected Verification Results:
+* **Energy into Battery:** 28.00 kWh
+* **Energy Drawn from Grid:** 31.11 kWh
+* **AC 3.3 kW:** 9.70 h (Rs 249)
+* **AC 7.4 kW:** 4.32 h (Rs 249)
+* **AC 22 kW:** 4.32 h (limited to 7.4 kW, Rs 249)
+* **DC 30 kW:** 1.07 h (64 min, Rs 467)
+* **DC 60 kW:** 0.64 h (limited to 50 kW, Rs 467, **Fastest**: 125 A current, 1.25 C rate)
 
 ---
 
-## 🗂️ Project Structure
+## 🚀 Execution & Testing
 
+### 1. Run Validation Test Suite
+```bash
+python tests.py
 ```
-ev-charge-smart/
-├── .streamlit/
-│   └── config.toml          # Custom dark EV green/blue theme styling
-├── .gitignore               # Ignored files (virtualenv, cache, OS files)
-├── requirements.txt         # Production dependencies (streamlit, pandas, plotly, numpy)
-├── README.md                # Project documentation & deployment guide
-└── app.py                   # Complete multi-page application source code
+Runs 6 automated test cases with plain `assert` and verifies hand-calculated benchmarks.
+
+### 2. Launch Streamlit Dashboard
+```bash
+streamlit run app.py
 ```
-
----
-
-## 👨‍🎓 Project Credits
-
-* **Author:** Shivam Yadav
-* **Course / Context:** College Class Demonstration Project
-* **Technology Stack:** Python 3, Streamlit, Pandas, Plotly Express & Graph Objects
+Open your browser at `http://localhost:8501`.
